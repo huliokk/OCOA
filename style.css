@@ -463,6 +463,38 @@ img { max-width: 100%; display: block; }
   line-height: 1.7;
 }
 
+/* ---- Events ---- */
+.events-section {
+  padding: 120px 0;
+  scroll-margin-top: 80px;
+}
+.event-card {
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 36px;
+  background: var(--dark-card);
+  border: 1px solid rgba(212,160,23,0.2);
+  border-radius: var(--radius);
+}
+.event-card h3 {
+  color: var(--white);
+  font-family: var(--font-zh);
+  font-size: 1.5rem;
+  margin-bottom: 20px;
+}
+.event-card p {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 12px;
+  color: var(--text-muted);
+}
+.event-card i {
+  width: 18px;
+  color: var(--gold);
+  text-align: center;
+}
+
 /* ---- About ---- */
 .about-section {
   padding: 120px 0;
@@ -1516,7 +1548,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ---- Mobile ---- */
-@media (max-width: 900px) {
+@media (max-width: 1150px) {
   .nav-links { display: none; flex-direction: column; gap: 0; }
   .nav-links.open {
     display: flex;
@@ -1535,7 +1567,9 @@ img { max-width: 100%; display: block; }
   }
   .nav-toggle { display: block; }
   .nav-logo-text { display: none; }
+}
 
+@media (max-width: 900px) {
   .membership-types { grid-template-columns: 1fr; }
   .contact-grid { grid-template-columns: 1fr; gap: 40px; }
   .objectives-grid { grid-template-columns: 1fr; }

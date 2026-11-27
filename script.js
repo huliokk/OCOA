@@ -26,8 +26,9 @@ navToggle.addEventListener('click', () => {
 });
 
 navLinks.addEventListener('click', e => {
-    if (e.target.tagName === 'A') {
+    if (e.target.closest('a')) {
         navLinks.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
         navToggle.innerHTML = '&#9776;';
         document.body.style.overflow = '';
     }
