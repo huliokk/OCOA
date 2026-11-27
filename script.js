@@ -1,23 +1,21 @@
 /* ============================================================
-   2026 马年新春演出 — JavaScript
-   - Navbar scroll effect
+   Ohio Chinese Opera Association — JavaScript
+   - Navbar scroll + mobile toggle
    - Particle animation
-   - Scroll-triggered animations
+   - Scroll-triggered card animations
    - Gallery render & filter
    - Lightbox
+   - Contact form
+   - Language toggle
    ============================================================ */
 
 // ---- Navbar ----
-const navbar = document.getElementById('navbar');
+const navbar    = document.getElementById('navbar');
 const navToggle = document.getElementById('navToggle');
-const navLinks = document.getElementById('navLinks');
+const navLinks  = document.getElementById('navLinks');
 
 window.addEventListener('scroll', () => {
-    if (window.scrollY > 60) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
 }, { passive: true });
 
 navToggle.addEventListener('click', () => {
@@ -39,58 +37,139 @@ navLinks.addEventListener('click', e => {
 (function initParticles() {
     const container = document.getElementById('particles');
     if (!container) return;
-    const count = 30;
-    for (let i = 0; i < count; i++) {
+    for (let i = 0; i < 28; i++) {
         const p = document.createElement('div');
         p.className = 'particle';
         const size = Math.random() * 4 + 2;
         p.style.cssText = `
-      width: ${size}px;
-      height: ${size}px;
-      left: ${Math.random() * 100}%;
-      bottom: -${size}px;
-      animation-duration: ${Math.random() * 8 + 6}s;
-      animation-delay: ${Math.random() * 8}s;
-      opacity: ${Math.random() * 0.5 + 0.1};
-    `;
+            width: ${size}px;
+            height: ${size}px;
+            left: ${Math.random() * 100}%;
+            bottom: -${size}px;
+            animation-duration: ${Math.random() * 8 + 6}s;
+            animation-delay: ${Math.random() * 8}s;
+            opacity: ${Math.random() * 0.5 + 0.1};
+        `;
         container.appendChild(p);
     }
 })();
 
-// ---- Scroll Animations (IntersectionObserver) ----
-const observerOptions = { threshold: 0.15, rootMargin: '0px 0px -40px 0px' };
-
-const observer = new IntersectionObserver((entries) => {
+// ---- Scroll Animations ----
+const animObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             const el = entry.target;
             const delay = el.dataset.delay ? parseInt(el.dataset.delay) : 0;
             setTimeout(() => el.classList.add('visible'), delay);
-            observer.unobserve(el);
+            animObserver.unobserve(el);
         }
     });
-}, observerOptions);
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
 
-document.querySelectorAll('.about-card, .act-card').forEach(el => observer.observe(el));
+document.querySelectorAll('.about-card').forEach((el, i) => {
+    el.dataset.delay = i * 100;
+    animObserver.observe(el);
+});
+
+// ---- Active Nav Highlight ----
+const sections   = document.querySelectorAll('section[id]');
+const navAnchors = document.querySelectorAll('.nav-links a');
+
+window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 140) current = s.id;
+    });
+    navAnchors.forEach(a => {
+        a.style.color = '';
+        if (a.getAttribute('href') === `#${current}`) {
+            a.style.color = '#f5c842';
+        }
+    });
+}, { passive: true });
 
 // ---- Gallery Data ----
 const galleryData = [
-    // Sleeve Dance
-    { id: 1, act: 'sleeve', url: 'https://lh3.googleusercontent.com/pw/AP1GczNei-Ep4OKVbG5y3iaf7Y0T2xuYhBpJkbJdXEQExHCqtEpXY_vn4PZ9g6XM0-wSKSf7nicWgQR3tOcaytnjJOT3ly2EXULXHdlJRk8idaQPB2VTZHhNAEauomqs1mPieA8ADNSNcWWv39eMqMDTrIM5fA=w1416-h945-s-no-gm', titleEn: 'Flowing Sleeve Dance', titleZh: '流水长袖舞', subtitleEn: 'Traditional Water Sleeves', subtitleZh: '传统水袖', descEn: 'Graceful blue flowing dance with ethereal costumes', descZh: '身着空灵服饰的优美蓝色长袖舞', color: 'sleeve' },
-    { id: 2, act: 'sleeve', url: 'https://lh3.googleusercontent.com/pw/AP1GczPgxgjKmV7ex3nTcwCopYZ8jWfXBQJakJZ24l7GINMkMZxNWf4S8s8U0-Y-svxigpnJf5JGEIfSYfKyMHMLPDQah-b42_ZGEagTXmOOMfvPnUIUjUxqpHJq3BWmv6bz2Ak88dEC2cDO14Co5pcLSN89wA=w1417-h945-s-no-gm', titleEn: 'Dynamic Ribbon Dance', titleZh: '长袖如流水', subtitleEn: 'Vibrant movement', subtitleZh: '活力舞动', descEn: 'Vibrant movement with long ribbons tracing arcs', descZh: '长长的红绸在空中划出美丽的弧线', color: 'sleeve' },
-    // Lantern Dance
-    { id: 3, act: 'lantern', url: 'https://lh3.googleusercontent.com/pw/AP1GczNq0IqCRpHNbN4okj5nIsbCfaG0-Ll560udXleUjqz0s8uuRUZjyPgtuBhx0xeeYM_ck1ucZXUPK-M1DqmkmV5hcbb9IrcGWY67tLo54aG_itF7josLEwXMv_u88_n6O581TCKE3pz2_k3JD2D5N3Uhfw=w630-h945-s-no-gm', titleEn: 'Red Lantern Dance', titleZh: '红灯笼舞', subtitleEn: 'Youth Ensemble', subtitleZh: '少儿合舞', descEn: 'Children performing in festive red with traditional lanterns', descZh: '孩子们手持传统红灯笼进行充满节日气息的表演', color: 'lantern' },
-    { id: 4, act: 'lantern', url: 'https://lh3.googleusercontent.com/pw/AP1GczOx7rBxlci2VqMdGrGwkiFAgqRXHCOvpnRDohDTfOtrRtQhMmGb-4FG1ojEMZ7RaSZ___M_t3jDsep51wE2kpts_wIDPbRBdlqNDDdc5WtcdioKsP6XiZ1rqtO7WSrLJVk0huEcCh2MPjQzxmGlv34xsQ=w1417-h945-s-no-gm', titleEn: 'Vibrant Ribbon Throw', titleZh: '新春大汇演', subtitleEn: 'Joyous Celebration', subtitleZh: '欢乐庆典', descEn: 'A sea of red against vibrant stage lighting', descZh: '绚丽舞台灯光下的一片红色海洋', color: 'lantern' },
-    // Fan Dance
-    { id: 5, act: 'fan', url: 'https://lh3.googleusercontent.com/pw/AP1GczMeVY-oaBDvtztdK1aIrFIQ7fPpN4j1n--5c45MDihKfjPw7XL_QZ4UGADPc5EPPK2pGu8jQaZf5VUQp82joIgyQL2ZMRykEZBIwXXBGzpqvaxEXp5yhLMMZgqhtFVbpNGpGIJgK7ROg7MrtQ3DDFw8Rw=w1417-h945-s-no-gm', titleEn: 'Graceful Fan Dance', titleZh: '扇舞翩翩', subtitleEn: 'Traditional Artistry', subtitleZh: '传统技艺', descEn: 'Dancers in traditional attire with intricate fans', descZh: '身穿传统服饰的舞者手持精美的扇子', color: 'fan' },
-    { id: 6, act: 'fan', url: 'https://lh3.googleusercontent.com/pw/AP1GczOrFr21pJHcUMHA93gf_cfCPc8zWC2ytqk5mWlPeGpGnIRzzdqDtYh7aMixaY2S6TDYbZ4yd3oilBmch8PR3Uj_c82Bmz1G2xqX6KCphgPTKlu-wqS3FGJZ1mPs7GVu-z9h_LCgLtuxklqibkxs0T0UBg=w1417-h945-s-no-gm', titleEn: 'Floral Fan Dance', titleZh: '扇动春风', subtitleEn: 'Spring Blooming', subtitleZh: '春日绽放', descEn: 'Elegant group dance with pink floral motifs', descZh: '带有粉色花朵图案的优雅群舞', color: 'fan' },
+    {
+        id: 1, act: 'sleeve',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczNei-Ep4OKVbG5y3iaf7Y0T2xuYhBpJkbJdXEQExHCqtEpXY_vn4PZ9g6XM0-wSKSf7nicWgQR3tOcaytnjJOT3ly2EXULXHdlJRk8idaQPB2VTZHhNAEauomqs1mPieA8ADNSNcWWv39eMqMDTrIM5fA=w1416-h945-s-no-gm',
+        titleEn: 'Flowing Sleeve Dance', titleZh: '流水长袖舞',
+        subtitleEn: 'Traditional Water Sleeves', subtitleZh: '传统水袖',
+        descEn: 'Graceful blue flowing dance with ethereal costumes.',
+        descZh: '身着空灵服饰的优美蓝色长袖舞。'
+    },
+    {
+        id: 2, act: 'sleeve',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczPgxgjKmV7ex3nTcwCopYZ8jWfXBQJakJZ24l7GINMkMZxNWf4S8s8U0-Y-svxigpnJf5JGEIfSYfKyMHMLPDQah-b42_ZGEagTXmOOMfvPnUIUjUxqpHJq3BWmv6bz2Ak88dEC2cDO14Co5pcLSN89wA=w1417-h945-s-no-gm',
+        titleEn: 'Dynamic Ribbon Dance', titleZh: '长袖如流水',
+        subtitleEn: 'Vibrant Movement', subtitleZh: '活力舞动',
+        descEn: 'Vibrant movement with long ribbons tracing arcs through the air.',
+        descZh: '长长的红绸在空中划出美丽的弧线。'
+    },
+    {
+        id: 3, act: 'lantern',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczNq0IqCRpHNbN4okj5nIsbCfaG0-Ll560udXleUjqz0s8uuRUZjyPgtuBhx0xeeYM_ck1ucZXUPK-M1DqmkmV5hcbb9IrcGWY67tLo54aG_itF7josLEwXMv_u88_n6O581TCKE3pz2_k3JD2D5N3Uhfw=w630-h945-s-no-gm',
+        titleEn: 'Red Lantern Dance', titleZh: '红灯笼舞',
+        subtitleEn: 'Youth Ensemble', subtitleZh: '少儿合舞',
+        descEn: 'Children performing in festive red with traditional lanterns.',
+        descZh: '孩子们手持传统红灯笼进行充满节日气息的表演。'
+    },
+    {
+        id: 4, act: 'lantern',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczOx7rBxlci2VqMdGrGwkiFAgqRXHCOvpnRDohDTfOtrRtQhMmGb-4FG1ojEMZ7RaSZ___M_t3jDsep51wE2kpts_wIDPbRBdlqNDDdc5WtcdioKsP6XiZ1rqtO7WSrLJVk0huEcCh2MPjQzxmGlv34xsQ=w1417-h945-s-no-gm',
+        titleEn: 'Spring Gala Ensemble', titleZh: '新春大汇演',
+        subtitleEn: 'Joyous Celebration', subtitleZh: '欢乐庆典',
+        descEn: 'A sea of red against vibrant stage lighting.',
+        descZh: '绚丽舞台灯光下的一片红色海洋。'
+    },
+    {
+        id: 5, act: 'fan',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczMeVY-oaBDvtztdK1aIrFIQ7fPpN4j1n--5c45MDihKfjPw7XL_QZ4UGADPc5EPPK2pGu8jQaZf5VUQp82joIgyQL2ZMRykEZBIwXXBGzpqvaxEXp5yhLMMZgqhtFVbpNGpGIJgK7ROg7MrtQ3DDFw8Rw=w1417-h945-s-no-gm',
+        titleEn: 'Graceful Fan Dance', titleZh: '扇舞翩翩',
+        subtitleEn: 'Traditional Artistry', subtitleZh: '传统技艺',
+        descEn: 'Dancers in traditional attire with intricate silk fans.',
+        descZh: '身穿传统服饰的舞者手持精美的扇子。'
+    },
+    {
+        id: 6, act: 'fan',
+        url: 'https://lh3.googleusercontent.com/pw/AP1GczOrFr21pJHcUMHA93gf_cfCPc8zWC2ytqk5mWlPeGpGnIRzzdqDtYh7aMixaY2S6TDYbZ4yd3oilBmch8PR3Uj_c82Bmz1G2xqX6KCphgPTKlu-wqS3FGJZ1mPs7GVu-z9h_LCgLtuxklqibkxs0T0UBg=w1417-h945-s-no-gm',
+        titleEn: 'Floral Fan Dance', titleZh: '扇动春风',
+        subtitleEn: 'Spring Blooming', subtitleZh: '春日绽放',
+        descEn: 'Elegant group dance with pink floral motifs.',
+        descZh: '带有粉色花朵图案的优雅群舞。'
+    },
+    // Local gala photos
+    {
+        id: 7, act: 'gala',
+        url: 'assets/fb_1.jpg',
+        titleEn: '2026 CNY Gala', titleZh: '2026新春晚会',
+        subtitleEn: 'Year of the Horse', subtitleZh: '马年',
+        descEn: 'Highlights from the 2026 Chinese New Year Gala.',
+        descZh: '2026年中国新年晚会精彩回顾。'
+    },
+    {
+        id: 8, act: 'gala',
+        url: 'assets/fb_2.jpg',
+        titleEn: '2026 CNY Gala', titleZh: '2026新春晚会',
+        subtitleEn: 'Year of the Horse', subtitleZh: '马年',
+        descEn: 'Highlights from the 2026 Chinese New Year Gala.',
+        descZh: '2026年中国新年晚会精彩回顾。'
+    },
+    {
+        id: 9, act: 'gala',
+        url: 'assets/fb_5.jpg',
+        titleEn: '2026 CNY Gala', titleZh: '2026新春晚会',
+        subtitleEn: 'Year of the Horse', subtitleZh: '马年',
+        descEn: 'Highlights from the 2026 Chinese New Year Gala.',
+        descZh: '2026年中国新年晚会精彩回顾。'
+    },
 ];
 
 // ---- Gallery Render ----
 const galleryGrid = document.getElementById('galleryGrid');
-let currentFilter = 'all';
-let currentLightboxIndex = -1;
-let filteredItems = [...galleryData];
+let currentFilter     = 'all';
+let currentLightboxIdx = -1;
+let filteredItems      = [...galleryData];
 
 function getItems(filter) {
     return filter === 'all' ? galleryData : galleryData.filter(i => i.act === filter);
@@ -104,37 +183,39 @@ function renderGallery(filter) {
         el.className = 'gallery-item';
         el.dataset.act = item.act;
         el.dataset.index = idx;
-        el.style.animationDelay = `${idx * 60}ms`;
         el.setAttribute('role', 'button');
         el.setAttribute('tabindex', '0');
         el.setAttribute('aria-label', `${item.titleEn} — ${item.titleZh}`);
         el.innerHTML = `
-      <div class="gallery-item-inner" style="padding: 0;">
-        <img src="${item.url}" alt="${item.titleEn}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
-      </div>
-      <div class="gallery-overlay">
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.9)); text-align: left;">
-          <div style="font-family: var(--font-zh); font-size: 1.2rem; color: var(--white); font-weight: 700;">
-            <span class="lang-zh">${item.titleZh}</span>
-            <span class="lang-en">${item.titleEn}</span>
-          </div>
-          <div style="font-size: 0.82rem; color: var(--gold-light);">
-            <span class="lang-zh">${item.subtitleZh}</span>
-            <span class="lang-en">${item.subtitleEn}</span>
-          </div>
-        </div>
-        <div class="gallery-overlay-icon" style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: none;">🔍</div>
-      </div>
-    `;
+            <div class="gallery-item-inner">
+                <img src="${item.url}" alt="${item.titleEn}" loading="lazy" />
+            </div>
+            <div class="gallery-overlay">
+                <div>
+                    <div class="gallery-overlay-title">
+                        <span class="lang-zh">${item.titleZh}</span>
+                        <span class="lang-en">${item.titleEn}</span>
+                    </div>
+                    <div class="gallery-overlay-sub">
+                        <span class="lang-zh">${item.subtitleZh}</span>
+                        <span class="lang-en">${item.subtitleEn}</span>
+                    </div>
+                </div>
+            </div>
+        `;
         el.addEventListener('click', () => openLightbox(idx));
-        el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openLightbox(idx); });
+        el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') openLightbox(idx);
+        });
         galleryGrid.appendChild(el);
+        // Re-apply language class for dynamically injected spans
+        const lang = document.body.classList.contains('lang-zh') ? 'zh' : 'en';
+        el.querySelectorAll(`.lang-${lang === 'zh' ? 'en' : 'zh'}`).forEach(s => s.style.display = 'none');
     });
 }
 
 renderGallery('all');
 
-// Gallery Filter Buttons
 document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -145,16 +226,15 @@ document.querySelectorAll('.filter-btn').forEach(btn => {
 });
 
 // ---- Lightbox ----
-const lightbox = document.getElementById('lightbox');
-const lightboxClose = document.getElementById('lightboxClose');
-const lightboxPrev = document.getElementById('lightboxPrev');
-const lightboxNext = document.getElementById('lightboxNext');
-const lightboxImgWrapper = document.getElementById('lightboxImgWrapper');
-const lightboxCaption = document.getElementById('lightboxCaption');
+const lightbox         = document.getElementById('lightbox');
+const lightboxClose    = document.getElementById('lightboxClose');
+const lightboxPrev     = document.getElementById('lightboxPrev');
+const lightboxNext     = document.getElementById('lightboxNext');
 const lightboxPlaceholder = document.getElementById('lightboxPlaceholder');
+const lightboxCaption  = document.getElementById('lightboxCaption');
 
-function openLightbox(index) {
-    currentLightboxIndex = index;
+function openLightbox(idx) {
+    currentLightboxIdx = idx;
     updateLightbox();
     lightbox.classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -164,92 +244,120 @@ function openLightbox(index) {
 function closeLightbox() {
     lightbox.classList.remove('open');
     document.body.style.overflow = '';
-    currentLightboxIndex = -1;
+    currentLightboxIdx = -1;
 }
 
 function updateLightbox() {
-    const item = filteredItems[currentLightboxIndex];
+    const item = filteredItems[currentLightboxIdx];
     if (!item) return;
-
-    // Build a classic lightbox image viewer
+    const lang = document.body.classList.contains('lang-zh') ? 'zh' : 'en';
     lightboxPlaceholder.innerHTML = `
-    <div style="width: 100%; height: 100%; display: flex; flex-direction: column;">
-      <div style="flex: 1; display: flex; align-items: center; justify-content: center; background: #000; padding: 20px;">
-        <img src="${item.url}" alt="${item.titleEn}" style="max-height: 70vh; max-width: 100%; object-fit: contain; border: 1px solid rgba(255,255,255,0.1);">
-      </div>
-      <div style="padding: 24px; background: var(--dark-card); text-align: left;">
-        <div style="font-family: var(--font-zh); font-size: 1.5rem; font-weight: 900; color: var(--white); margin-bottom: 4px;">
-            <span class="lang-zh">${item.titleZh}</span>
-            <span class="lang-en">${item.titleEn}</span>
+        <div style="background:#000; width:100%; height:100%; display:flex; flex-direction:column;">
+            <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:20px;">
+                <img src="${item.url}" alt="${item.titleEn}"
+                    style="max-height:70vh; max-width:100%; object-fit:contain; border:1px solid rgba(255,255,255,0.08); border-radius:8px;" />
+            </div>
+            <div style="padding:20px 28px; background:var(--dark-card);">
+                <div style="font-family:var(--font-zh); font-size:1.4rem; font-weight:900; color:var(--white); margin-bottom:4px;">
+                    ${lang === 'zh' ? item.titleZh : item.titleEn}
+                </div>
+                <div style="font-size:0.85rem; color:var(--gold-light); letter-spacing:0.1em; margin-bottom:10px; text-transform:uppercase;">
+                    ${lang === 'zh' ? item.subtitleZh : item.subtitleEn}
+                </div>
+                <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+                    ${lang === 'zh' ? item.descZh : item.descEn}
+                </div>
+            </div>
         </div>
-        <div style="font-size: 0.9rem; color: var(--gold-light); text-transform: uppercase; margin-bottom: 12px; letter-spacing: 0.1em;">
-            <span class="lang-zh">${item.subtitleZh}</span>
-            <span class="lang-en">${item.subtitleEn}</span>
-        </div>
-        <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
-            <span class="lang-zh">${item.descZh}</span>
-            <span class="lang-en">${item.descEn}</span>
-        </div>
-      </div>
-    </div>
-  `;
-    lightboxCaption.textContent = `${currentLightboxIndex + 1} / ${filteredItems.length}`;
+    `;
+    lightboxCaption.textContent = `${currentLightboxIdx + 1} / ${filteredItems.length}`;
 }
 
 function prevPhoto() {
-    currentLightboxIndex = (currentLightboxIndex - 1 + filteredItems.length) % filteredItems.length;
+    currentLightboxIdx = (currentLightboxIdx - 1 + filteredItems.length) % filteredItems.length;
     updateLightbox();
 }
-
 function nextPhoto() {
-    currentLightboxIndex = (currentLightboxIndex + 1) % filteredItems.length;
+    currentLightboxIdx = (currentLightboxIdx + 1) % filteredItems.length;
     updateLightbox();
 }
 
 lightboxClose.addEventListener('click', closeLightbox);
 lightboxPrev.addEventListener('click', prevPhoto);
 lightboxNext.addEventListener('click', nextPhoto);
-
-lightbox.addEventListener('click', e => {
-    if (e.target === lightbox) closeLightbox();
-});
-
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener('keydown', e => {
     if (!lightbox.classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightbox();
-    if (e.key === 'ArrowLeft') prevPhoto();
+    if (e.key === 'Escape')     closeLightbox();
+    if (e.key === 'ArrowLeft')  prevPhoto();
     if (e.key === 'ArrowRight') nextPhoto();
 });
 
-// ---- Smooth Nav Active State ----
-const sections = document.querySelectorAll('section[id]');
-const navAnchors = document.querySelectorAll('.nav-links a');
+// ---- Contact Form ----
+const contactForm = document.getElementById('contactForm');
+const formSuccess = document.getElementById('formSuccess');
 
-window.addEventListener('scroll', () => {
-    let current = '';
-    sections.forEach(s => {
-        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+if (contactForm) {
+    contactForm.addEventListener('submit', e => {
+        e.preventDefault();
+        formSuccess.style.display = 'block';
+        contactForm.reset();
+        setTimeout(() => { formSuccess.style.display = 'none'; }, 5000);
     });
-    navAnchors.forEach(a => {
-        a.style.color = '';
-        if (a.getAttribute('href') === `#${current}`) {
-            a.style.color = '#f5c842';
-        }
-    });
-}, { passive: true });
+}
 
-// ---- Language Toggle Logic ----
+// ---- Donation Functions ----
+function setAmount(val) {
+    document.getElementById('donationAmount').value = val;
+    document.querySelectorAll('.amount-btn').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.textContent.replace('$', '')) === val);
+    });
+}
+
+function formatCardNumber(input) {
+    let value = input.value.replace(/\D/g, '').substring(0, 16);
+    input.value = value.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function formatExpiry(input) {
+    let value = input.value.replace(/\D/g, '').substring(0, 4);
+    if (value.length >= 2) value = value.substring(0, 2) + ' / ' + value.substring(2);
+    input.value = value;
+}
+
+function handleDonation(event) {
+    event.preventDefault();
+    const btn = event.target.querySelector('.donate-submit-btn');
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="lang-en">Processing...</span><span class="lang-zh">处理中...</span>';
+    btn.disabled = true;
+    setTimeout(() => {
+        btn.innerHTML = '✓ <span class="lang-en">Thank You for Your Donation!</span><span class="lang-zh">感谢您的捐款！</span>';
+        btn.style.background = '#2ecc71';
+        btn.style.color = '#fff';
+        event.target.reset();
+        document.getElementById('donationAmount').value = 100;
+        setTimeout(() => {
+            btn.innerHTML = origHTML;
+            btn.style.background = '';
+            btn.style.color = '';
+            btn.disabled = false;
+        }, 4000);
+    }, 1500);
+}
+
+// ---- Language Toggle ----
 const langToggleBtn = document.getElementById('langToggle');
 
 if (langToggleBtn) {
     langToggleBtn.addEventListener('click', () => {
-        const isEnglish = document.body.classList.contains('lang-en');
-        if (isEnglish) {
-            document.body.classList.replace('lang-en', 'lang-zh');
-            localStorage.setItem('gala-lang', 'zh');
-        } else {
-            document.body.classList.replace('lang-zh', 'lang-en');
-            localStorage.setItem('gala-lang', 'en');
-        }
+        const isEn = document.body.classList.contains('lang-en');
+        document.body.classList.replace(
+            isEn ? 'lang-en' : 'lang-zh',
+            isEn ? 'lang-zh' : 'lang-en'
+        );
+        localStorage.setItem('ocoa-lang', isEn ? 'zh' : 'en');
+        // Re-render gallery to update dynamically injected spans
+        renderGallery(currentFilter);
     });
 }
