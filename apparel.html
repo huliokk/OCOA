@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OCOA Apparel Photos | Ohio Chinese Opera Association</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="apparel-page">
+  <script>
+    (function () {
+      const saved = localStorage.getItem('ocoa-lang') || 'en';
+      document.body.classList.add('lang-' + saved);
+      document.documentElement.lang = saved === 'zh' ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <header class="apparel-header">
+    <div class="container apparel-header-content">
+      <a href="index.html#store">
+        <span class="lang-en">← Back to Store</span>
+        <span class="lang-zh">← 返回商店</span>
+      </a>
+      <button id="apparelLangToggle" class="lang-toggle" type="button" aria-label="Toggle Language">
+        <span class="lang-en">中文</span>
+        <span class="lang-zh">EN</span>
+      </button>
+    </div>
+  </header>
+  <main class="apparel-gallery container">
+    <div class="section-header">
+      <div class="section-tag">
+        <span class="lang-en">OCOA Apparel</span>
+        <span class="lang-zh">OCOA 服装</span>
+      </div>
+      <h1 class="section-title">
+        <span class="lang-en">Photo Collection</span>
+        <span class="lang-zh">照片集</span>
+      </h1>
+      <p class="section-subtitle">
+        <span class="lang-en">Select a photo to view it larger.</span>
+        <span class="lang-zh">点击照片查看大图。</span>
+      </p>
+    </div>
+    <div class="apparel-gallery-grid" id="apparelGallery"></div>
+  </main>
+  <dialog class="apparel-viewer" id="apparelViewer" aria-labelledby="apparelViewerTitle">
+    <div class="apparel-viewer-toolbar">
+      <span id="apparelViewerTitle"></span>
+      <button class="apparel-viewer-close" id="apparelViewerClose" type="button">
+        <span class="lang-en">Close</span>
+        <span class="lang-zh">关闭</span> ×
+      </button>
+    </div>
+    <img id="apparelViewerImage" alt="" />
+  </dialog>
+  <script src="apparel.js"></script>
+</body>
+</html>
