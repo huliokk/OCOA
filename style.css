@@ -1170,6 +1170,24 @@ img { max-width: 100%; display: block; }
   box-shadow: var(--shadow), 0 0 0 1px rgba(212,160,23,0.2);
 }
 
+.apparel-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.apparel-photos a {
+  display: block;
+}
+.apparel-photos a:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: -2px;
+}
+.apparel-photos img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
 .store-img-placeholder {
   height: 160px;
   background: linear-gradient(135deg, var(--red-deep) 0%, var(--red) 100%);
