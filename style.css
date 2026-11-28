@@ -1311,7 +1311,8 @@ img { max-width: 100%; display: block; }
   gap: 16px;
   margin-bottom: 12px;
 }
-.apparel-viewer-close {
+.apparel-viewer-close,
+.apparel-viewer-nav button {
   padding: 8px 14px;
   border: 1px solid rgba(255,255,255,0.2);
   border-radius: var(--radius-sm);
@@ -1321,8 +1322,14 @@ img { max-width: 100%; display: block; }
 }
 .apparel-viewer img {
   width: 100%;
-  max-height: calc(95vh - 100px);
+  max-height: calc(95vh - 150px);
   object-fit: contain;
+}
+.apparel-viewer-nav {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
 }
 
 @media (max-width: 900px) {
